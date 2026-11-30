@@ -1,86 +1,144 @@
 
 import streamlit as st
 
-# Page configuration
 st.set_page_config(
     page_title="CAR Inflation Forecasting System",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-# Application title
-st.title("CAR Inflation Forecasting System")
+# Sidebar navigation
+st.sidebar.title("CAR Inflation Forecasting")
+st.sidebar.caption("Research Forecasting System")
+st.sidebar.divider()
 
-st.markdown(
-    """
-    A forecasting and evaluation framework for monthly commodity
-    group inflation in the Cordillera Administrative Region.
-    """
+page = st.sidebar.radio(
+    "Navigation",
+    [
+        "Dashboard",
+        "Data Overview",
+        "Model Evaluation",
+        "Forecast Results",
+        "Model Comparison"
+    ]
 )
 
-st.divider()
+st.sidebar.divider()
+st.sidebar.caption("System Status: Under Development")
 
-# Project overview
-st.header("System Overview")
+# Dashboard
+if page == "Dashboard":
 
-st.write(
-    """
-    This system evaluates statistical and machine learning
-    forecasting models for selected commodity groups in the
-    Cordillera Administrative Region. It also examines whether
-    incorporating external economic and environmental predictors
-    improves forecasting performance.
-    """
-)
+    st.title("Dashboard")
+    st.caption(
+        "Monthly commodity group inflation forecasting "
+        "in the Cordillera Administrative Region"
+    )
 
-# Forecasting models
-st.header("Forecasting Models")
+    st.divider()
 
-col1, col2, col3, col4 = st.columns(4)
+    # Overview metrics
+    col1, col2, col3, col4 = st.columns(4)
 
-with col1:
-    st.metric("Naive Forecast", "Not yet implemented")
+    col1.metric("Target Series", "5")
+    col2.metric("Forecasting Models", "4")
+    col3.metric("External Predictors", "4")
+    col4.metric("Evaluation Metrics", "3")
 
-with col2:
-    st.metric("SARIMA", "Not yet implemented")
+    st.divider()
 
-with col3:
-    st.metric("Support Vector Regression", "Not yet implemented")
+    # Research configuration
+    st.subheader("Research Configuration")
 
-with col4:
-    st.metric("Random Forest Regression", "Not yet implemented")
+    col1, col2 = st.columns(2)
 
-st.divider()
+    with col1:
+        st.markdown("**Target Variables**")
 
-# Target series
-st.header("Target Commodity Groups")
+        targets = [
+            "All Items",
+            "Food and Non-Alcoholic Beverages",
+            "Housing, Water, Electricity, Gas and Other Fuels",
+            "Transport",
+            "Restaurants and Accommodation Services"
+        ]
 
-commodity_groups = [
-    "All Items",
-    "Food and Non-Alcoholic Beverages",
-    "Housing, Water, Electricity, Gas and Other Fuels",
-    "Transport",
-    "Restaurants and Accommodation Services"
-]
+        for target in targets:
+            st.write(f"- {target}")
 
-for group in commodity_groups:
-    st.write(f"- {group}")
+    with col2:
+        st.markdown("**External Predictors**")
 
-st.divider()
+        predictors = [
+            "World Oil Prices",
+            "Local Rice Prices",
+            "Temperature",
+            "Philippine Peso–US Dollar Exchange Rate"
+        ]
 
-# External predictors
-st.header("External Predictors")
+        for predictor in predictors:
+            st.write(f"- {predictor}")
 
-external_predictors = [
-    "World Oil Prices",
-    "Local Rice Prices",
-    "Temperature",
-    "Philippine Peso–US Dollar Exchange Rate"
-]
+    st.divider()
 
-for predictor in external_predictors:
-    st.write(f"- {predictor}")
+    # Model overview
+    st.subheader("Forecasting Models")
 
-st.divider()
+    col1, col2 = st.columns(2)
 
-# Project status
-st.caption("Research Prototype | System Under Development")
+    with col1:
+        st.markdown("**Statistical Models**")
+
+        st.write("Naive Forecast")
+        st.write("Seasonal ARIMA (SARIMA)")
+
+    with col2:
+        st.markdown("**Machine Learning Models**")
+
+        st.write("Support Vector Regression (SVR)")
+        st.write("Random Forest Regression")
+
+    st.divider()
+
+    st.subheader("Evaluation Metrics")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.markdown("**Mean Absolute Error (MAE)**")
+    col2.markdown("**Root Mean Squared Error (RMSE)**")
+    col3.markdown("**Mean Absolute Scaled Error (MASE)**")
+
+    st.divider()
+
+    st.caption(
+        "Research Prototype | Forecasting system under development"
+    )
+
+# Placeholder pages
+elif page == "Data Overview":
+
+    st.title("Data Overview")
+    st.caption("Dataset information and descriptive analysis")
+
+    st.info("Data loading and visualization functionality will be implemented in a later development phase.")
+
+elif page == "Model Evaluation":
+
+    st.title("Model Evaluation")
+    st.caption("Forecast performance evaluation")
+
+    st.info("Model training and evaluation functionality will be implemented in a later development phase.")
+
+elif page == "Forecast Results":
+
+    st.title("Forecast Results")
+    st.caption("Actual and predicted inflation values")
+
+    st.info("Forecast visualization functionality will be implemented in a later development phase.")
+
+elif page == "Model Comparison":
+
+    st.title("Model Comparison")
+    st.caption("Comparative analysis of forecasting performance")
+
+    st.info("Model comparison functionality will be implemented in a later development phase.")
