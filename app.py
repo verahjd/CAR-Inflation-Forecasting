@@ -1,16 +1,41 @@
 
 import streamlit as st
+import pandas as pd
+import numpy as np
+from pathlib import Path
+import plotly.express as px
+import plotly.graph_objects as go
 
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
 st.set_page_config(
-    page_title="CAR Inflation Forecasting System",
-    layout="wide",
-    initial_sidebar_state="expanded"
+    page_title="CAR Inflation Forecasting",
+    page_icon="📈",
+    layout="wide"
 )
 
-# Sidebar navigation
+# --------------------------------------------------
+# PATHS
+# --------------------------------------------------
+PROJECT_ROOT = Path(__file__).parent
+DATA_DIR = PROJECT_ROOT / "data" / "processed"
+
+# --------------------------------------------------
+# LOAD DATA
+# --------------------------------------------------
+@st.cache_data
+def load_data():
+    print("Files in processed folder:")
+    print(list(DATA_DIR.glob("*")))
+
+    return None
+
+# --------------------------------------------------
+# SIDEBAR
+# --------------------------------------------------
 st.sidebar.title("CAR Inflation Forecasting")
-st.sidebar.caption("Research Forecasting System")
-st.sidebar.divider()
+st.sidebar.caption("Machine Learning-Based Forecasting Framework")
 
 page = st.sidebar.radio(
     "Navigation",
@@ -23,122 +48,120 @@ page = st.sidebar.radio(
     ]
 )
 
-st.sidebar.divider()
-st.sidebar.caption("System Status: Under Development")
-
-# Dashboard
+# --------------------------------------------------
+# DASHBOARD
+# --------------------------------------------------
 if page == "Dashboard":
 
-    st.title("Dashboard")
+    st.title("CAR Inflation Forecasting Dashboard")
     st.caption(
-        "Monthly commodity group inflation forecasting "
-        "in the Cordillera Administrative Region"
+        "Consumer Price Index inflation forecasting for the "
+        "Cordillera Administrative Region"
     )
 
     st.divider()
 
-    # Overview metrics
+    # Latest data
+    latest_date = inflation["Date"].max()
+    latest_data = inflation[inflation["Date"] == latest_date]
+
+    # KPI CARDS
     col1, col2, col3, col4 = st.columns(4)
 
-    col1.metric("Target Series", "5")
-    col2.metric("Forecasting Models", "4")
-    col3.metric("External Predictors", "4")
-    col4.metric("Evaluation Metrics", "3")
-
-    st.divider()
-
-    # Research configuration
-    st.subheader("Research Configuration")
-
-    col1, col2 = st.columns(2)
-
     with col1:
-        st.markdown("**Target Variables**")
-
-        targets = [
-            "All Items",
-            "Food and Non-Alcoholic Beverages",
-            "Housing, Water, Electricity, Gas and Other Fuels",
-            "Transport",
-            "Restaurants and Accommodation Services"
-        ]
-
-        for target in targets:
-            st.write(f"- {target}")
+        st.metric(
+            "Latest Data",
+            latest_date.strftime("%B %Y")
+        )
 
     with col2:
-        st.markdown("**External Predictors**")
+        st.metric(
+            "Commodity Groups",
+            inflation["Commodity Description"].nunique()
+        )
 
-        predictors = [
-            "World Oil Prices",
-            "Local Rice Prices",
-            "Temperature",
-            "Philippine Peso–US Dollar Exchange Rate"
-        ]
+    with col3:
+        st.metric(
+            "Forecasting Models",
+            evaluation["Model"].nunique()
+        )
 
-        for predictor in predictors:
-            st.write(f"- {predictor}")
-
-    st.divider()
-
-    # Model overview
-    st.subheader("Forecasting Models")
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.markdown("**Statistical Models**")
-
-        st.write("Naive Forecast")
-        st.write("Seasonal ARIMA (SARIMA)")
-
-    with col2:
-        st.markdown("**Machine Learning Models**")
-
-        st.write("Support Vector Regression (SVR)")
-        st.write("Random Forest Regression")
+    with col4:
+        st.metric(
+            "Historical Observations",
+            len(inflation)
+        )
 
     st.divider()
 
-    st.subheader("Evaluation Metrics")
+    # INFLATION TREND
+    st.subheader("Inflation Trends")
 
-    col1, col2, col3 = st.columns(3)
-
-    col1.markdown("**Mean Absolute Error (MAE)**")
-    col2.markdown("**Root Mean Squared Error (RMSE)**")
-    col3.markdown("**Mean Absolute Scaled Error (MASE)**")
-
-    st.divider()
-
-    st.caption(
-        "Research Prototype | Forecasting system under development"
+    selected_commodity = st.selectbox(
+        "Select Commodity Group",
+        inflation["Commodity Description"].unique()
     )
 
-# Placeholder pages
-elif page == "Data Overview":
+    commodity_data = inflation[
+        inflation["Commodity Description"] == selected_commodity
+    ]
 
-    st.title("Data Overview")
-    st.caption("Dataset information and descriptive analysis")
+    fig = px.line(
+        commodity_data,
+        x="Date",
+        y="Inflation",
+        title=f"Year-on-Year Inflation: {selected_commodity}",
+        labels={
+            "Date": "Date",
+            "Inflation": "Inflation Rate (%)"
+        }
+    )
 
-    st.info("Data loading and visualization functionality will be implemented in a later development phase.")
+    fig.add_hline(
+        y=0,
+        line_dash="dash",
+        line_color="gray"
+    )
 
-elif page == "Model Evaluation":
+    fig.update_layout(
+        hovermode="x unified",
+        template="plotly_dark"
+    )
 
-    st.title("Model Evaluation")
-    st.caption("Forecast performance evaluation")
+    st.plotly_chart(fig, use_container_width=True)
 
-    st.info("Model training and evaluation functionality will be implemented in a later development phase.")
+    st.divider()
 
-elif page == "Forecast Results":
+    # BEST MODEL SUMMARY
+    st.subheader("Best Performing Model per Commodity Group")
 
-    st.title("Forecast Results")
-    st.caption("Actual and predicted inflation values")
+    st.dataframe(
+        best_models,
+        use_container_width=True,
+        hide_index=True
+    )
 
-    st.info("Forecast visualization functionality will be implemented in a later development phase.")
+    st.divider()
 
-elif page == "Model Comparison":
+    # MODEL PERFORMANCE
+    st.subheader("Overall Model Performance")
 
-    st.title("Model Comparison")
-    st.caption("Comparative analysis of forecasting performance")
+    model_summary = (
+        evaluation.groupby("Model")[["MAE", "RMSE", "MASE"]]
+        .mean()
+        .sort_values("MAE")
+        .reset_index()
+    )
 
-    st.info("Model comparison functionality will be implemented in a later development phase.")
+    fig2 = px.bar(
+        model_summary,
+        x="Model",
+        y="MAE",
+        title="Average MAE Across Commodity Groups",
+        labels={"MAE": "Mean Absolute Error"}
+    )
+
+    fig2.update_layout(template="plotly_dark")
+
+    st.plotly_chart(fig2, use_container_width=True)
+
